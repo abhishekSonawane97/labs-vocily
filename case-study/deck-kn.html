@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocily Labs — ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಲ್ಯಾಬ್‌ಗಳಿಗೆ WhatsApp ಫ್ರಂಟ್ ಡೆಸ್ಕ್</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0F4C5C; --teal-deep:#0B3A47; --ink:#10202A; --coral:#FF7B54;
+    --amber:#FFB627; --paper:#F7F5F0; --paper-2:#FFFFFF; --line:#E3DDD2;
+    --muted:#5C6B70; --wa-bg:#ECE5DD; --wa-in:#FFFFFF; --wa-out:#DCF8C6;
+    --wa-night:#0B141A; --wa-in-n:#202C33; --wa-out-n:#005C4B; --green:#25D366;
+  }
+  *{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  html,body{margin:0; padding:0; background:#cfd4d6; font-family:'Noto Sans Kannada',system-ui,Arial,sans-serif; color:var(--ink);}
+  h1,h2,h3,.display{font-family:'Baloo Tamma 2','Noto Sans Kannada',sans-serif; font-weight:700; letter-spacing:normal; margin:0;}
+
+  .ic{width:1em; height:1em; display:inline-block; vertical-align:-.14em; fill:none;
+    stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
+
+  .page{
+    position:relative; isolation:isolate; width:297mm; min-height:210mm; height:210mm;
+    margin:8mm auto; background:var(--paper); overflow:hidden;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:18mm 22mm; box-shadow:0 6px 30px rgba(0,0,0,.18);
+  }
+  .page > *{position:relative; z-index:1;}
+  .page.paper{
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(15,76,92,.10) .7px, transparent .8px);
+    background-size:6mm 6mm;
+  }
+  .page.paper::before{content:""; position:absolute; z-index:0; inset:0; pointer-events:none;
+    background:radial-gradient(70% 55% at 100% 0%, rgba(255,123,84,.10), transparent 60%),
+               radial-gradient(60% 50% at 0% 100%, rgba(15,76,92,.07), transparent 60%);}
+  .page.dark{background:linear-gradient(140deg,var(--teal),var(--teal-deep)); color:#EAF3F4;}
+  .page.ink{background:linear-gradient(140deg,#16313c,var(--ink)); color:#EAF3F4;}
+  .page.coral{background:linear-gradient(135deg,#FF8a64,#FF6a3d); color:#2A0E04;}
+  .page.center{align-items:center; text-align:center;}
+
+  /* hero photo pages — drop a photo with style="--hero:url('assets/NAME.jpg')" */
+  .page.hero{
+    color:#EAF3F4; background-color:var(--teal-deep);
+    background-image:
+      linear-gradient(120deg, rgba(11,58,71,.86), rgba(16,32,42,.93)),
+      var(--hero, none);
+    background-size:cover; background-position:center;
+  }
+  .page.hero::before{content:""; position:absolute; z-index:0; inset:0; pointer-events:none;
+    background:radial-gradient(95% 70% at 82% 4%, rgba(255,123,84,.20), transparent 58%);}
+
+  .glyph{position:absolute; z-index:0; pointer-events:none; opacity:.07; color:#fff;}
+  .page.paper .glyph{color:var(--teal); opacity:.05;}
+  .page.coral .glyph{color:#3a1408; opacity:.10;}
+
+  .kicker{display:inline-flex; align-items:center; gap:6px; font-family:'Baloo Tamma 2',sans-serif;
+    font-weight:600; letter-spacing:.06em; font-size:12pt; color:var(--coral); margin-bottom:10mm;}
+  .kicker .ic{width:15pt; height:15pt;}
+  .dark .kicker,.ink .kicker,.hero .kicker{color:var(--amber);}
+  h1{font-size:40pt; line-height:1.12; font-weight:700;}
+  h2{font-size:30pt; line-height:1.14; font-weight:700;}
+  .lead{font-size:14.5pt; line-height:1.6; color:var(--muted); max-width:185mm;}
+  .dark .lead,.ink .lead,.hero .lead{color:#C7DDE0;}
+  .coral .lead{color:#5a2a18;}
+  strong{font-weight:700;}
+
+  .foot{position:absolute; left:22mm; right:22mm; bottom:9mm; display:flex;
+    justify-content:space-between; align-items:center; font-size:10pt; color:var(--muted);
+    letter-spacing:.04em; z-index:3;}
+  .dark .foot,.ink .foot,.hero .foot{color:#88a9ad;}
+  .wm{font-family:'Space Grotesk',sans-serif; font-weight:700; letter-spacing:.02em;}
+  .wm .dot{color:var(--coral);}
+
+  .cover-wm{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15pt;
+    letter-spacing:.04em; position:absolute; top:18mm; left:0; right:0; text-align:center; color:#EAF3F4; z-index:2;}
+  .cover-wm .dot{color:var(--coral);}
+  .cover h1{font-size:44pt; max-width:235mm;}
+  .cover .sub{font-size:16pt; color:var(--amber); margin-top:9mm; font-family:'Baloo Tamma 2',sans-serif; font-weight:500;}
+  .cover .tag{position:absolute; bottom:20mm; left:0; right:0; text-align:center;
+    font-size:11pt; letter-spacing:.02em; color:#9FC2C6; z-index:2;}
+
+  .qrow{display:flex; gap:8mm; margin-top:13mm; width:100%;}
+  .qcard{flex:1; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16);
+    border-radius:5mm; padding:8mm 6mm; text-align:center;}
+  .chip{width:16mm; height:16mm; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 5mm; background:rgba(255,123,84,.18); color:var(--amber); font-family:'Baloo Tamma 2',sans-serif; font-weight:700;}
+  .chip .ic{width:8mm; height:8mm;} .chip .rs{font-size:15pt;}
+  .qcard .t{font-size:11.5pt; line-height:1.4; color:#DCEAEC;}
+
+  .rail{display:flex; align-items:flex-start; gap:0; margin:12mm 0 8mm; width:100%; position:relative;}
+  .rail::before{content:""; position:absolute; left:2%; right:2%; top:18mm; height:2px;
+    background:linear-gradient(90deg,var(--line) 70%, rgba(255,123,84,.5));}
+  .stop{flex:1; text-align:center; position:relative; padding:0 1mm;}
+  .stop .tm{font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:10pt; color:var(--teal);}
+  .stop .dot{width:4mm; height:4mm; border-radius:50%; background:var(--teal); margin:5mm auto 5mm; box-shadow:0 0 0 3px rgba(15,76,92,.12);}
+  .stop .lb{font-size:9.5pt; line-height:1.3; color:var(--muted);}
+  .stop.miss .tm{color:var(--coral);}
+  .stop.miss .dot{background:var(--coral); width:8mm; height:8mm; margin-top:3mm; box-shadow:0 0 0 4px rgba(255,123,84,.18);
+    display:flex; align-items:center; justify-content:center; color:#fff;}
+  .stop.miss .dot .ic{width:5mm;height:5mm;stroke-width:2.4;}
+  .stop.miss .lb{color:var(--coral); font-weight:600;}
+
+  .huge{font-family:'Baloo Tamma 2',sans-serif; font-weight:800; font-size:60pt; line-height:1;
+    margin:8mm 0; color:#fff;}
+  .coral .huge{color:#2A0E04;}
+  .foot-note{font-size:10pt; font-style:italic; margin-top:8mm; opacity:.85;}
+
+  .flow{display:flex; align-items:center; justify-content:center; gap:6mm; margin:12mm 0 8mm; flex-wrap:nowrap;}
+  .node{background:#fff; border:1px solid var(--line); border-radius:4mm; padding:6mm 7mm;
+    font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:12.5pt; text-align:center; color:var(--teal);
+    box-shadow:0 4px 14px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; gap:3mm; min-width:34mm;}
+  .node .ic{width:9mm; height:9mm; color:var(--coral);}
+  .node.accent{background:linear-gradient(140deg,var(--teal),var(--teal-deep)); color:#fff; border-color:var(--teal);}
+  .node.accent .ic{color:var(--amber);}
+  .arrow{font-size:20pt; color:var(--coral); font-weight:700;}
+  .verbs{display:flex; gap:5mm; justify-content:center; margin-top:4mm; flex-wrap:wrap;}
+  .verb{font-size:11.5pt; color:var(--muted); display:inline-flex; align-items:center; gap:4px;}
+  .verb .ic{width:13pt; height:13pt; color:var(--teal);}
+  .verb b{color:var(--ink); font-family:'Baloo Tamma 2',sans-serif;}
+
+  .cols{display:flex; gap:14mm; width:100%; margin-top:10mm; align-items:stretch;}
+  .col{flex:1;}
+  .col .ch{display:inline-flex; align-items:center; gap:6px; font-family:'Baloo Tamma 2',sans-serif; font-weight:700;
+    font-size:12.5pt; letter-spacing:.04em; margin-bottom:6mm;}
+  .col .ch .ic{width:14pt;height:14pt;}
+  .col.before .ch{color:var(--muted);} .col.after .ch{color:var(--coral);}
+  .blist{list-style:none; padding:0; margin:0;}
+  .blist li{font-size:12.5pt; line-height:1.55; padding:2.4mm 0 2.4mm 9mm; position:relative; color:var(--muted);}
+  .blist li .ic{position:absolute; left:0; top:3mm; width:5.5mm; height:5.5mm;}
+  .col.before .blist li{color:var(--muted);} .col.before .blist li .ic{color:#c4988a;}
+  .col.after .blist li{color:var(--ink);} .col.after .blist li .ic{color:var(--green);}
+
+  .phone{background:var(--wa-bg); border-radius:6mm; padding:5mm; width:100%; max-width:120mm;
+    border:1px solid #d8cfc2; box-shadow:0 10px 30px rgba(0,0,0,.18);}
+  .phone .hdr{display:flex; align-items:center; gap:4mm; background:var(--teal); color:#fff;
+    margin:-5mm -5mm 5mm; padding:4mm 5mm; border-radius:6mm 6mm 0 0;}
+  .phone .av{width:9mm; height:9mm; border-radius:50%; background:#fff; color:var(--teal);
+    display:flex; align-items:center; justify-content:center; font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:11pt;}
+  .phone .who{font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:11pt; line-height:1.15;}
+  .phone .who small{display:block; font-family:'Noto Sans Kannada',sans-serif; font-weight:400; font-size:9.5pt; color:#BfE0E3;}
+  .b{max-width:82%; padding:3.2mm 4mm; border-radius:3mm; font-size:11pt; line-height:1.45;
+    margin:2.5mm 0; position:relative; box-shadow:0 1px 1px rgba(0,0,0,.08);}
+  .b .tm{display:block; font-size:9pt; color:#7c8a85; text-align:right; margin-top:1mm;}
+  .b.in{background:var(--wa-in); margin-right:auto; border-top-left-radius:0;}
+  .b.out{background:var(--wa-out); margin-left:auto; border-top-right-radius:0;}
+  .phone.night{background:var(--wa-night); border-color:#0a0f12;}
+  .phone.night .hdr{background:#1f2c33;}
+  .phone.night .av{background:#2a3942; color:#aebac1;}
+  .phone.night .who{color:#e9edef;} .phone.night .who small{color:#8696a0;}
+  .phone.night .b.in{background:var(--wa-in-n); color:#e9edef;}
+  .phone.night .b.out{background:var(--wa-out-n); color:#e9edef;}
+  .phone.night .b .tm{color:#8696a0;}
+  .chatwrap{display:flex; gap:12mm; align-items:center; margin-top:8mm;}
+  .chatwrap .txt{flex:1;}
+
+  .panels{display:flex; gap:8mm; width:100%; margin-top:10mm;}
+  .panel{flex:1; background:#fff; border:1px solid var(--line); border-radius:5mm; padding:9mm 7mm; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,.06);}
+  .panel .pic{width:16mm; height:16mm; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 5mm; background:rgba(15,76,92,.08); color:var(--teal);}
+  .panel .pic .ic{width:8mm; height:8mm;}
+  .panel .k{font-size:10.5pt; color:var(--muted); line-height:1.45; min-height:15mm;}
+  .panel .big{font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:26pt; margin:4mm 0 2mm; color:var(--teal);}
+  .panel.hot{background:linear-gradient(140deg,var(--teal),var(--teal-deep)); border-color:var(--teal);}
+  .panel.hot .pic{background:rgba(255,255,255,.14); color:var(--amber);}
+  .panel.hot .k{color:#C7DDE0;} .panel.hot .big{color:#fff;}
+  .panel.win .pic{background:rgba(255,123,84,.16); color:var(--coral);} .panel.win .big{color:var(--coral);}
+
+  .steps{display:flex; gap:8mm; width:100%; margin-top:12mm;}
+  .step{flex:1; background:#fff; border:1px solid var(--line); border-radius:5mm; padding:9mm 7mm; position:relative; box-shadow:0 4px 16px rgba(0,0,0,.06);}
+  .step .sh{display:flex; align-items:center; gap:5mm; margin-bottom:5mm;}
+  .step .n{font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:12pt; color:#fff;
+    background:linear-gradient(140deg,var(--coral),#ff6a3d); width:12mm; height:12mm; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex:none;}
+  .step .si{width:11mm;height:11mm;border-radius:3mm;background:rgba(15,76,92,.08);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;} .step .si .ic{width:6mm;height:6mm;}
+  .step h3{font-size:15pt; color:var(--teal); margin-bottom:3mm;}
+  .step p{font-size:11pt; color:var(--muted); line-height:1.55; margin:0;}
+
+  .prices{display:flex; gap:8mm; width:100%; margin-top:11mm; align-items:stretch;}
+  .pc{position:relative; flex:1; background:#fff; border:1px solid var(--line); border-radius:5mm; padding:8mm 7mm; display:flex; flex-direction:column; box-shadow:0 4px 16px rgba(0,0,0,.05);}
+  .pc.feature{border:2px solid var(--coral); box-shadow:0 10px 26px rgba(255,123,84,.22);}
+  .pc .badge{position:absolute; top:-4mm; left:50%; transform:translateX(-50%); white-space:nowrap;
+    background:linear-gradient(135deg,var(--coral),#ff6a3d); color:#fff; font-family:'Baloo Tamma 2',sans-serif; font-weight:700;
+    font-size:9.5pt; letter-spacing:.02em; padding:2mm 5mm; border-radius:99px;
+    box-shadow:0 4px 12px rgba(255,123,84,.45);}
+  .pc .tier{display:flex; align-items:center; gap:5px; font-family:'Baloo Tamma 2',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:10pt; color:var(--coral);}
+  .pc .tier .ic{width:13pt;height:13pt;}
+  .pc .was{font-family:'Baloo Tamma 2',sans-serif; font-size:12pt; color:var(--muted); text-decoration:line-through; margin:3mm 0 0;}
+  .pc .amt{font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:22pt; color:var(--ink); margin:1mm 0 1mm;}
+  .pc .amt small{font-size:10.5pt; color:var(--muted); font-weight:500;}
+  .pc .now{font-size:10.5pt; color:var(--coral); font-weight:600; font-family:'Baloo Tamma 2',sans-serif; margin-bottom:2mm;}
+  .pc .desc{font-size:10.5pt; color:var(--muted); line-height:1.5;}
+  .anchor{display:flex; align-items:center; justify-content:center; gap:7px; margin-top:9mm; text-align:center;
+    font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:13pt; color:var(--teal);}
+  .anchor .ic{width:15pt;height:15pt; color:var(--coral);}
+
+  /* ---- revenue day-calculator (v2) ---- */
+  .calc{display:flex; align-items:stretch; width:100%; background:#fff; border-radius:5mm;
+    padding:9mm 4mm; box-shadow:0 14px 36px rgba(0,0,0,.18); margin:9mm 0 6mm;}
+  .calc .cell{flex:1; text-align:center; padding:0 5mm; display:flex; flex-direction:column; justify-content:center;}
+  .calc .cell + .cell{border-left:1px dashed var(--line);}
+  .calc .cn{font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:34pt; line-height:1; color:var(--teal);}
+  .calc .cell.bad .cn{color:var(--coral);}
+  .calc .cl{font-size:10.5pt; color:var(--muted); margin-top:4mm; line-height:1.35;}
+  .calc .cell.bad .cl{color:var(--coral); font-weight:600;}
+
+  /* ---- comparison table (v2) ---- */
+  .vs{width:100%; margin-top:7mm; border:1px solid var(--line); border-radius:5mm; overflow:hidden;
+    box-shadow:0 6px 22px rgba(0,0,0,.07); background:#fff;}
+  .vs .vrow{display:grid; grid-template-columns:1fr 1.05fr 1fr; align-items:center;}
+  .vs .vrow + .vrow{border-top:1px solid var(--line);}
+  .vs .vrow.head{background:linear-gradient(140deg,var(--teal),var(--teal-deep)); color:#fff;}
+  .vs .lc,.vs .rc{padding:4.5mm 8mm; font-size:12.5pt;}
+  .vs .lc{text-align:right; color:var(--muted);}
+  .vs .rc{text-align:left; color:var(--teal); font-weight:700; font-family:'Baloo Tamma 2',sans-serif;}
+  .vs .ml{text-align:center; font-size:10pt; letter-spacing:.04em; color:var(--muted);}
+  .vs .vrow.head .lc{color:#C7DDE0; font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:14pt;}
+  .vs .vrow.head .rc{color:#fff; font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:14pt;}
+  .vs .vrow.head .ml{color:#9FC2C6;}
+
+  .final .line{font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:18pt; line-height:1.6; color:#9FC2C6;}
+  .final .q{font-family:'Baloo Tamma 2',sans-serif; font-weight:700; font-size:32pt; line-height:1.2; color:#fff; margin:10mm 0;}
+  .final .brand{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30pt; letter-spacing:.04em; color:var(--amber);}
+  .final .brand .dot{color:var(--coral);}
+  .final .cta{margin-top:8mm; font-size:13pt; color:#DCEAEC; line-height:1.6;}
+  .final .cta b{color:#fff;}
+
+  .pull{font-family:'Baloo Tamma 2',sans-serif; font-weight:600; font-size:15pt; line-height:1.55;
+    color:var(--teal); border-left:4px solid var(--coral); padding-left:7mm; margin-top:10mm; max-width:185mm;}
+  .honest{font-size:10pt; font-style:italic; color:var(--muted); margin-top:7mm; max-width:185mm;}
+
+  .printbar{position:fixed; top:0; left:0; right:0; background:var(--ink); color:#fff; z-index:99;
+    display:flex; align-items:center; justify-content:center; gap:6mm; padding:9px; font-size:13px;}
+  .printbar button{font:inherit; font-weight:600; background:var(--coral); color:#fff; border:0;
+    border-radius:6px; padding:6px 16px; cursor:pointer;}
+  .printbar span{opacity:.85;}
+  body{padding-top:46px;}
+  @media print{
+    @page{ size:A4 landscape; margin:0; }
+    html,body{background:#fff; padding:0; margin:0;}
+    .printbar{display:none;}
+    .page{margin:0; box-shadow:none; height:210mm; page-break-after:always; break-after:page;}
+    .page:last-child{page-break-after:auto;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== inline SVG icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5Z"/><path d="M14 2.5v6h6M8.5 13h7M8.5 17h7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3.3 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h8l-1 8 9-12h-8l1-8Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 18v-6a8 8 0 0 1 16 0v6"/><path d="M20 19a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3ZM4 19a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H4Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3A5 5 0 0 0 13.4 3.4L11.7 5.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9.5 12 2l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M23 6 13.5 15.5 8.5 10.5 1 18"/><path d="M17 6h6v6"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 14h9"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/></symbol>
+  <symbol id="i-bolt-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7l-2.5 5.5H13L10.5 17"/></symbol>
+</defs></svg>
+
+<div class="printbar">
+  <span>ಡಾಕ್ಯುಮೆಂಟರಿ ಡೆಕ್ — 15 ಪೇಜ್.</span>
+  <button onclick="window.print()">PDF ಸೇವ್ ಮಾಡಿ ⤓</button>
+  <span>Print → <b>Landscape</b> · Margins <b>None</b> · <b>Background graphics ON</b>.</span>
+</div>
+
+<!-- 1 · COVER  (PHOTO SLOT: style="--hero:url('assets/cover.jpg')") -->
+<section class="page hero center cover">
+  <svg class="glyph" style="width:170mm;height:170mm;right:-30mm;bottom:-40mm" aria-hidden="true"><use href="#i-chat"/></svg>
+  <div class="cover-wm">VOCILY<span class="dot">.</span> LABS</div>
+  <h1>ಒಂದೇ WhatsApp ನಂಬರ್ ನಿಮ್ಮ ಪೂರ್ತಿ ಫ್ರಂಟ್ ಡೆಸ್ಕ್ ಆಗುತ್ತದೆ</h1>
+  <div class="sub">ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಲ್ಯಾಬ್‌ಗಳಿಗೆ ಒಂದು ಹೊಸ ಕಮ್ಯುನಿಕೇಶನ್ ಲೇಯರ್</div>
+  <div class="tag">— ಒಂದು ನಿಜವಾದ ಡೆಮೊ. WhatsApp ನಲ್ಲಿ ಲೈವ್. —</div>
+</section>
+
+<!-- 2 · THE PROBLEM  (PHOTO SLOT: style="--hero:url('assets/problem.jpg')") -->
+<section class="page hero">
+  <svg class="glyph" style="width:150mm;height:150mm;right:-26mm;top:-30mm" aria-hidden="true"><use href="#i-phone"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-phone"/></svg> ಸಮಸ್ಯೆ</div>
+  <h1>ಸಮಸ್ಯೆ ಟೆಸ್ಟಿಂಗ್‌ನಲ್ಲಿ ಅಲ್ಲ.<br>ಸಮಸ್ಯೆ ಕಮ್ಯುನಿಕೇಶನ್‌ನಲ್ಲಿ.</h1>
+  <p class="lead" style="margin-top:8mm">ಟೆಸ್ಟ್ ಅನ್ನು ನಿಮ್ಮ ಲ್ಯಾಬ್ ಚೆನ್ನಾಗಿ ಮಾಡುತ್ತದೆ. ಆದರೆ ಅದರ <strong>ಮೊದಲು</strong> ಮತ್ತು <strong>ನಂತರದ</strong> ಎಲ್ಲಾ ಕೆಲಸ ಒಂದೇ ಫೋನ್‌ನಲ್ಲಿ ಸಿಲುಕುತ್ತದೆ — ನಿಮ್ಮ ಡೆಸ್ಕ್‌ನ ಫೋನ್. ಒಬ್ಬ ವ್ಯಕ್ತಿ, ಒಂದೇ ಲೈನ್. ಒಂದು ಕಾಲ್‌ನಲ್ಲಿ ಮಾತಾಡುತ್ತಿರುವಾಗ ಇನ್ನೊಂದು ಬಾರಿಸುತ್ತಲೇ ಇರುತ್ತದೆ. ರಾತ್ರಿ 11 ಗಂಟೆಗೆ ಯಾರು ಎತ್ತುತ್ತಾರೆ? ಮತ್ತು ತಪ್ಪಿದ ಪ್ರತಿ ಕಾಲ್ ಎಂದರೆ — ನೇರವಾಗಿ ಇನ್ನೊಂದು ಲ್ಯಾಬ್‌ಗೆ ಫೋನ್ ಮಾಡುವ ಒಬ್ಬ ರೋಗಿ.</p>
+  <div class="qrow">
+    <div class="qcard"><div class="chip"><span class="rs">₹</span></div><div class="t">"ಥೈರಾಯ್ಡ್ ಟೆಸ್ಟ್‌ನ ರೇಟ್ ಎಷ್ಟು?"</div></div>
+    <div class="qcard"><div class="chip"><svg class="ic"><use href="#i-calendar"/></svg></div><div class="t">"ಟೆಸ್ಟ್ / ಹೋಮ್ ಕಲೆಕ್ಷನ್ ಬುಕ್ ಮಾಡಬೇಕು."</div></div>
+    <div class="qcard"><div class="chip"><svg class="ic"><use href="#i-file"/></svg></div><div class="t">"ನನ್ನ ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆಯಾ?"</div></div>
+    <div class="qcard"><div class="chip"><svg class="ic"><use href="#i-clock"/></svg></div><div class="t">"ಟೈಮಿಂಗ್ ಏನು? ಈಗ ತೆರೆದಿದೆಯಾ?"</div></div>
+  </div>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>2 / 15</span></div>
+</section>
+
+<!-- 3 · MAGIC MOMENT (moved up — emotional hook)  (PHOTO SLOT: style="--hero:url('assets/night.jpg')") -->
+<section class="page hero">
+  <svg class="glyph" style="width:150mm;height:150mm;right:-24mm;top:-30mm" aria-hidden="true"><use href="#i-moon"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-moon"/></svg> ಆ ವಿಶೇಷ ಕ್ಷಣ</div>
+  <div class="chatwrap" style="align-items:center">
+    <div class="phone night" style="max-width:108mm">
+      <div class="hdr"><div class="av">ಸಿ</div><div class="who">ಸಿಟಿ ಪ್ಯಾಥಾಲಜಿ ಲ್ಯಾಬ್<small>11:43 PM</small></div></div>
+      <div class="b out">ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಥೈರಾಯ್ಡ್ ಟೆಸ್ಟ್ ಬೇಕು<span class="tm">11:43 PM</span></div>
+      <div class="b in">ಧನ್ಯವಾದ! ನಿಮ್ಮ ರಿಕ್ವೆಸ್ಟ್ ನೋಟ್ ಮಾಡಿಕೊಂಡಿದ್ದೇವೆ (Ref <b>#204</b>). ಈಗ ನಾವು ಮುಚ್ಚಿದ್ದೇವೆ (ಬೆಳಿಗ್ಗೆ 7 ಗಂಟೆಗೆ ತೆರೆಯುತ್ತೇವೆ) — ಬೆಳಿಗ್ಗೆ ನಮ್ಮ ಟೀಮ್ ಕಾಲ್ ಮಾಡಿ ಕನ್ಫರ್ಮ್ ಮಾಡುತ್ತದೆ. 🌙<span class="tm">11:43 PM</span></div>
+    </div>
+    <div class="txt">
+      <h1 style="font-size:28pt; color:#fff">ಲ್ಯಾಬ್ ಮಲಗಿತ್ತು, ಆದರೆ ನಿಮ್ಮ ಫ್ರಂಟ್ ಡೆಸ್ಕ್ ಚಾಲೂ ಇತ್ತು.</h1>
+      <p class="lead" style="margin-top:8mm">ಇದೇ ಬುಕಿಂಗ್ ಮೊದಲು ಇನ್ನೊಂದು ಲ್ಯಾಬ್‌ಗೆ ಹೋಗುತ್ತಿತ್ತು. ಈಗ ಇದು ನಿಮ್ಮದು.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>3 / 15</span></div>
+</section>
+
+<!-- 4 · A TYPICAL DAY -->
+<section class="page paper">
+  <svg class="glyph" style="width:130mm;height:130mm;left:-24mm;bottom:-34mm" aria-hidden="true"><use href="#i-clock"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-clock"/></svg> ಒಂದು ಸಾಮಾನ್ಯ ದಿನ</div>
+  <h2>ಅದೇ ನಾಲ್ಕು ಪ್ರಶ್ನೆಗಳು — ಮತ್ತೆ ಮತ್ತೆ.</h2>
+  <div class="rail">
+    <div class="stop"><div class="tm">8:00</div><div class="dot"></div><div class="lb">ಲಿಪಿಡ್ ಪ್ರೊಫೈಲ್ ರೇಟ್?</div></div>
+    <div class="stop"><div class="tm">9:10</div><div class="dot"></div><div class="lb">ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆಯಾ?</div></div>
+    <div class="stop"><div class="tm">10:25</div><div class="dot"></div><div class="lb">ಹೋಮ್ ಕಲೆಕ್ಷನ್?</div></div>
+    <div class="stop"><div class="tm">11:40</div><div class="dot"></div><div class="lb">CBC ಬುಕ್ ಮಾಡಿ</div></div>
+    <div class="stop"><div class="tm">12:30</div><div class="dot"></div><div class="lb">ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆಯಾ?</div></div>
+    <div class="stop"><div class="tm">1:15</div><div class="dot"></div><div class="lb">ಥೈರಾಯ್ಡ್ ರೇಟ್?</div></div>
+    <div class="stop"><div class="tm">4:50</div><div class="dot"></div><div class="lb">ಎಷ್ಟು ಗಂಟೆಗೆ ಮುಚ್ಚುತ್ತೀರಿ?</div></div>
+    <div class="stop"><div class="tm">6:20</div><div class="dot"></div><div class="lb">ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆಯಾ?</div></div>
+    <div class="stop miss"><div class="tm">9:30 PM</div><div class="dot"><svg class="ic"><use href="#i-x"/></svg></div><div class="lb">ತಪ್ಪಿತು — ಮುಚ್ಚಿದೆ</div></div>
+  </div>
+  <p class="lead">ಅದೇ ಕೆಲವೇ ಪ್ರಶ್ನೆಗಳು, ದಿನವಿಡೀ, ಪ್ರತಿದಿನ. ಮತ್ತು ರಾತ್ರಿ ತಪ್ಪಿದ ಕಾಲ್ ಮತ್ತೆ ಬರುವುದಿಲ್ಲ — ನಾಳೆ ಯಾವ ಲ್ಯಾಬ್ ಮೊದಲು ತೆರೆಯುತ್ತದೋ, <strong>ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ</strong>.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>4 / 15</span></div>
+</section>
+
+<!-- 5 · WHY LABS LOSE REVENUE (v2) -->
+<section class="page coral">
+  <svg class="glyph" style="width:150mm;height:150mm;right:-26mm;bottom:-40mm" aria-hidden="true"><use href="#i-trend"/></svg>
+  <div class="kicker" style="color:#7a2e15"><svg class="ic"><use href="#i-trend"/></svg> ಪ್ರತಿದಿನ ಕೈತಪ್ಪುವ ಆದಾಯ</div>
+  <h1 style="font-size:30pt; max-width:210mm; color:#2A0E04">ಒಂದು ಸಾಮಾನ್ಯ ಸೋಮವಾರದ ಲೆಕ್ಕ ಹಾಕಿ.</h1>
+  <div class="calc">
+    <div class="cell"><div class="cn">67</div><div class="cl">ಕಾಲ್‌ಗಳು ಬಂದವು</div></div>
+    <div class="cell"><div class="cn">12</div><div class="cl">ಯಾರೂ ಎತ್ತಲಿಲ್ಲ<br>(ಬಿಜಿ / ಮುಚ್ಚಿದ ಸಮಯ)</div></div>
+    <div class="cell"><div class="cn">5</div><div class="cl">ಟೆಸ್ಟ್ ಬುಕ್ ಮಾಡುತ್ತಿದ್ದರು</div></div>
+    <div class="cell bad"><div class="cn">₹3,500</div><div class="cl">ಅದೇ ದಿನ ಕೈತಪ್ಪಿತು</div></div>
+  </div>
+  <p class="lead" style="color:#5a2a18; font-size:14pt; max-width:220mm; margin-top:0">ಸರಾಸರಿ <strong>₹700</strong> ಟೆಸ್ಟ್ ಲೆಕ್ಕದಲ್ಲಿ, ಅಂದರೆ ಒಂದೇ ದಿನದಲ್ಲಿ <strong>₹3,500 ಹೋಯಿತು</strong> — ತಿಂಗಳಿಗೆ ಸುಮಾರು <strong>₹40,000–60,000</strong>, ಸದ್ದಿಲ್ಲದೆ ಫೋನ್ ಎತ್ತುವ ಲ್ಯಾಬ್‌ಗೆ ಹೋಗುತ್ತದೆ.</p>
+  <p class="foot-note" style="color:#5a2a18">ಇದು ಕೇವಲ ಉದಾಹರಣೆ — ನಿಮ್ಮ ನಿಜವಾದ ಕಾಲ್‌ಗಳನ್ನು ಹೇಳಿ, ಲೆಕ್ಕವನ್ನು ನಿಮ್ಮ ಎದುರಿಗೇ <strong>ನಿಮ್ಮ</strong> ನಂಬರ್‌ಗಳಿಂದ ಮಾಡುತ್ತೇವೆ.</p>
+  <div class="foot"><span class="wm" style="color:#7a2e15">VOCILY<span class="dot">.</span> LABS</span><span style="color:#7a2e15">5 / 15</span></div>
+</section>
+
+<!-- 6 · INTRODUCING VOCILY -->
+<section class="page paper center">
+  <svg class="glyph" style="width:140mm;height:140mm;left:-30mm;top:-34mm" aria-hidden="true"><use href="#i-chat"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-spark"/></svg> ಪರಿಚಯ — Vocily</div>
+  <h1>ಎಂದೂ ಮಲಗದ ಫ್ರಂಟ್ ಡೆಸ್ಕ್.</h1>
+  <div class="flow">
+    <div class="node"><svg class="ic"><use href="#i-user"/></svg>ರೋಗಿ</div><span class="arrow">→</span>
+    <div class="node"><svg class="ic"><use href="#i-chat"/></svg>WhatsApp</div><span class="arrow">→</span>
+    <div class="node accent"><svg class="ic"><use href="#i-zap"/></svg>Vocily</div><span class="arrow">→</span>
+    <div class="node"><svg class="ic"><use href="#i-flask"/></svg>ನಿಮ್ಮ ಲ್ಯಾಬ್</div>
+  </div>
+  <div class="verbs">
+    <span class="verb"><svg class="ic"><use href="#i-chat"/></svg><b>ಹೇಳುತ್ತದೆ</b> ರೇಟ್ ಮತ್ತು ಟೈಮಿಂಗ್</span>
+    <span class="verb"><svg class="ic"><use href="#i-calendar"/></svg><b>ಬುಕ್ ಮಾಡುತ್ತದೆ</b> ಟೋಕನ್ ಮತ್ತು ಹೋಮ್ ವಿಸಿಟ್</span>
+    <span class="verb"><svg class="ic"><use href="#i-file"/></svg><b>ಅಪ್‌ಡೇಟ್ ಕೊಡುತ್ತದೆ</b> ರಿಪೋರ್ಟ್‌ನ</span>
+    <span class="verb"><svg class="ic"><use href="#i-moon"/></svg><b>ಹಿಡಿದಿಡುತ್ತದೆ</b> ಸಮಯದ ನಂತರದ ರಿಕ್ವೆಸ್ಟ್</span>
+  </div>
+  <p class="lead" style="text-align:center; margin-top:10mm; max-width:205mm">ರೋಗಿಗಳು ನಿಮ್ಮ ಅದೇ ಹಳೆಯ WhatsApp ನಂಬರ್‌ಗೆ ಮೆಸೇಜ್ ಮಾಡುತ್ತಾರೆ — ಕನ್ನಡ, ಹಿಂದಿ, ಇಂಗ್ಲಿಷ್, ಯಾವುದರಲ್ಲೂ. <strong>ಯಾವುದೇ ಆಪ್ ಇಲ್ಲ, ಲಾಗಿನ್ ಇಲ್ಲ, ಸಿಬ್ಬಂದಿಗೆ ಏನೂ ಕಲಿಸಬೇಕಾಗಿಲ್ಲ.</strong> ರೋಗಿಗೆ ಕಾಣುವುದು ಇಷ್ಟೇ — ನಿಮ್ಮ ಲ್ಯಾಬ್ ಈಗ 24×7 ಉತ್ತರಿಸುತ್ತದೆ.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>6 / 15</span></div>
+</section>
+
+<!-- 7 · PATIENT JOURNEY -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-user"/></svg> ರೋಗಿಯ ಪ್ರಯಾಣ</div>
+  <h2>ತಪ್ಪಿದ ಕಾಲ್‌ನಿಂದ ಖಚಿತ ಬುಕಿಂಗ್‌ವರೆಗೆ — ಕೇವಲ ನಾಲ್ಕು ಮೆಸೇಜ್‌ಗಳಲ್ಲಿ.</h2>
+  <div class="cols">
+    <div class="col before" style="flex:.72">
+      <div class="ch"><svg class="ic"><use href="#i-x"/></svg> ಮೊದಲು</div>
+      <ul class="blist">
+        <li><svg class="ic"><use href="#i-x"/></svg>ಕಾಲ್ → ಬಿಜಿ.</li>
+        <li><svg class="ic"><use href="#i-x"/></svg>ಮತ್ತೆ ಕಾಲ್ → ಬಿಜಿ.</li>
+        <li><svg class="ic"><use href="#i-x"/></svg>ಸಾಕಾಗಿ — ಇನ್ನೊಂದು ಲ್ಯಾಬ್‌ಗೆ ಫೋನ್.</li>
+      </ul>
+    </div>
+    <div class="col after" style="flex:1.3">
+      <div class="ch"><svg class="ic"><use href="#i-check"/></svg> ಈಗ — ಯಾವ ಸಮಯದಲ್ಲೂ</div>
+      <div class="phone">
+        <div class="hdr"><div class="av">ಸಿ</div><div class="who">ಸಿಟಿ ಪ್ಯಾಥಾಲಜಿ ಲ್ಯಾಬ್<small>ಆನ್‌ಲೈನ್</small></div></div>
+        <div class="b out">ನನಗೆ ಥೈರಾಯ್ಡ್ ಟೆಸ್ಟ್ ಮಾಡಿಸಬೇಕು<span class="tm">7:48 PM</span></div>
+        <div class="b in">ಖಂಡಿತ! ನಿಮ್ಮ ಹೆಸರೇನು?<span class="tm">7:48 PM</span></div>
+        <div class="b out">ಅಭಿಷೇಕ್<span class="tm">7:49 PM</span></div>
+        <div class="b in">✅ ಬುಕ್ ಆಯಿತು! ಟೋಕನ್ <b>#7</b> — ಡೆಸ್ಕ್‌ನಲ್ಲಿ ತೋರಿಸಿ.<br>Ref: VOC-20260617-007<span class="tm">7:49 PM</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>7 / 15</span></div>
+</section>
+
+<!-- 8 · STAFF JOURNEY -->
+<section class="page paper">
+  <svg class="glyph" style="width:120mm;height:120mm;right:-22mm;top:-28mm" aria-hidden="true"><use href="#i-user"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-user"/></svg> ನಿಮ್ಮ ಟೀಮ್‌ನ ಪ್ರಯಾಣ</div>
+  <h2>ನಿಮ್ಮ ಟೀಮ್ ಇನ್ನು ಸ್ವಿಚ್‌ಬೋರ್ಡ್ ಆಗಿ ಉಳಿಯುವುದಿಲ್ಲ.</h2>
+  <div class="cols">
+    <div class="col before">
+      <div class="ch"><svg class="ic"><use href="#i-phone"/></svg> ಮೊದಲು — ದಿನವಿಡೀ</div>
+      <ul class="blist">
+        <li><svg class="ic"><use href="#i-x"/></svg>ಅದೇ ರೇಟ್ ಹೇಳುವುದು</li>
+        <li><svg class="ic"><use href="#i-x"/></svg>ಅದೇ ಟೈಮಿಂಗ್ ಪುನರಾವರ್ತಿಸುವುದು</li>
+        <li><svg class="ic"><use href="#i-x"/></svg>ಅದೇ "ರೆಡಿ ಆಗಿದೆಯಾ?" ಚೆಕ್ ಮಾಡುವುದು</li>
+        <li><svg class="ic"><use href="#i-x"/></svg>ವಾಕ್-ಇನ್ ನಡುವೆ ಬುಕಿಂಗ್ ತೆಗೆದುಕೊಳ್ಳುವುದು</li>
+      </ul>
+    </div>
+    <div class="col after">
+      <div class="ch"><svg class="ic"><use href="#i-check"/></svg> ಈಗ</div>
+      <ul class="blist">
+        <li><svg class="ic"><use href="#i-check"/></svg>ಎದುರಿಗೆ ನಿಂತ ರೋಗಿಯ ಮೇಲೆ ಪೂರ್ಣ ಗಮನ.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="pull">Vocily ನಿಮ್ಮ ಸಿಬ್ಬಂದಿಯ ಕೆಲಸ ಕಿತ್ತುಕೊಳ್ಳುವುದಿಲ್ಲ. ಕೇವಲ ನಡುವಿನ ಗೊಂದಲ ತೆಗೆದುಹಾಕುತ್ತದೆ — ಇದರಿಂದ ನಿಮ್ಮ ಸಿಬ್ಬಂದಿ ಮನುಷ್ಯ ಮಾತ್ರ ಮಾಡಬಲ್ಲ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>8 / 15</span></div>
+</section>
+
+<!-- 9 · REPORT DELIVERY -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-file"/></svg> ರಿಪೋರ್ಟ್ ಡೆಲಿವರಿ</div>
+  <h2>"ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆಯಾ?" ಎಂಬ ಕಾಲ್ — ಇನ್ನು ಬಂದ್.</h2>
+  <div class="chatwrap">
+    <div class="txt">
+      <div class="flow" style="justify-content:flex-start; margin:6mm 0 8mm; gap:5mm">
+        <div class="node" style="font-size:10.5pt; padding:5mm 5mm; min-width:30mm"><svg class="ic"><use href="#i-user"/></svg>ಸಿಬ್ಬಂದಿ ನಂಬರ್<br>ಹಾಕುತ್ತಾರೆ</div><span class="arrow">→</span>
+        <div class="node accent" style="font-size:10.5pt; padding:5mm 5mm; min-width:30mm"><svg class="ic"><use href="#i-zap"/></svg>Vocily<br>ಹೊಂದಿಸುತ್ತದೆ</div><span class="arrow">→</span>
+        <div class="node" style="font-size:10.5pt; padding:5mm 5mm; min-width:30mm"><svg class="ic"><use href="#i-check"/></svg>ರೋಗಿಗೆ<br>ತಿಳಿಸಿತು</div>
+      </div>
+      <p class="lead" style="font-size:12.5pt">ರಿಪೋರ್ಟ್ ರೆಡಿ ಆದ ತಕ್ಷಣ ಸಿಬ್ಬಂದಿ ಪ್ರೈವೇಟ್ ಸ್ಟಾಫ್ ಗ್ರೂಪ್‌ನಲ್ಲಿ ರೋಗಿಯ ನಂಬರ್ ಹಾಕುತ್ತಾರೆ. Vocily ತಕ್ಷಣ ರೋಗಿಗೆ <strong>ತಿಳಿಸುತ್ತದೆ</strong> — ಡೆಸ್ಕ್‌ನಿಂದ ಯಾರೂ ಫೋನ್ ಮಾಡಬೇಕಾಗಿಲ್ಲ.</p>
+      <p class="honest">ನಿಜವಾದ ಬಳಕೆಯಲ್ಲಿ ರಿಪೋರ್ಟ್‌ನ <strong>PDF ನೇರವಾಗಿ</strong> ರೋಗಿಯ ಚಾಟ್‌ನಲ್ಲಿ ಬರುತ್ತದೆ — ಸುರಕ್ಷಿತವಾಗಿ, ಅವರ ಸ್ವಂತ WhatsApp ನಲ್ಲಿ; ಎಂದೂ ಪಬ್ಲಿಕ್ ಲಿಂಕ್‌ನಿಂದ ಅಲ್ಲ.</p>
+    </div>
+    <div class="phone" style="max-width:105mm">
+      <div class="hdr"><div class="av">ಸಿ</div><div class="who">ಸಿಟಿ ಪ್ಯಾಥಾಲಜಿ ಲ್ಯಾಬ್<small>ಆನ್‌ಲೈನ್</small></div></div>
+      <div class="b in">📄 ನಮಸ್ಕಾರ ಪ್ರಿಯಾ, ನಿಮ್ಮ <b>CBC</b> ರಿಪೋರ್ಟ್ ರೆಡಿ ಆಗಿದೆ! ✅ ಡೆಸ್ಕ್ ಬೇಗ ಕಳಿಸುತ್ತದೆ.<span class="tm">5:02 PM</span></div>
+      <div class="b out" style="background:#cfe9d4">✅ <i>(ಸ್ಟಾಫ್ ಗ್ರೂಪ್)</i> ಪ್ರಿಯಾ — CBC <b>'ರೆಡಿ'</b> ಎಂದು ಗುರುತಿಸಿ ರೋಗಿಗೆ ತಿಳಿಸಲಾಗಿದೆ.<span class="tm">5:02 PM</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>9 / 15</span></div>
+</section>
+
+<!-- 10 · ROI -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-trend"/></svg> ರಿಟರ್ನ್</div>
+  <h2>ಒಂದು ಸಂಬಳದ ಸಣ್ಣ ಭಾಗದಲ್ಲಿ.</h2>
+  <div class="panels">
+    <div class="panel">
+      <div class="pic"><svg class="ic"><use href="#i-user"/></svg></div>
+      <div class="k">ಮೈಸೂರಿನಲ್ಲಿ ಒಬ್ಬ ಡೆಸ್ಕ್ ಸಿಬ್ಬಂದಿಯ ಸಂಬಳ — ಆದರೂ ರಾತ್ರಿ ಅಥವಾ ಮೂರನೇ ಕಾಲ್ ಯಾರೂ ನಿಭಾಯಿಸುವುದಿಲ್ಲ.</div>
+      <div class="big">₹14–18k</div><div class="k" style="min-height:0">ಪ್ರತಿ ತಿಂಗಳು</div>
+    </div>
+    <div class="panel hot">
+      <div class="pic"><svg class="ic"><use href="#i-bolt-clock"/></svg></div>
+      <div class="k">Vocily 24×7 ಚಲಿಸುತ್ತದೆ — ಪ್ರತಿದಿನ, ಬ್ರೇಕ್ ಇಲ್ಲದೇ.</div>
+      <div class="big">₹1,499 ರಿಂದ</div><div class="k" style="min-height:0; color:#C7DDE0">ಪ್ರತಿ ತಿಂಗಳು</div>
+    </div>
+    <div class="panel win">
+      <div class="pic"><svg class="ic"><use href="#i-trend"/></svg></div>
+      <div class="k">ಉದಾಹರಣೆ — ಪ್ರತಿದಿನ ಕೇವಲ 2–3 ತಪ್ಪಿದ ಬುಕಿಂಗ್ ವಾಪಸ್ ಬಂದರೂ ಸಾಕು.</div>
+      <div class="big">₹40–60k</div><div class="k" style="min-height:0">ಪ್ರತಿ ತಿಂಗಳು (ಉದಾಹರಣೆ)</div>
+    </div>
+  </div>
+  <p class="honest" style="text-align:center; margin-top:9mm; font-size:11pt">ರಿಟರ್ನ್ ಅನ್ನು ನಾವು ಊಹೆಯಿಂದ ಹೇಳುವುದಿಲ್ಲ — ನಿಮ್ಮ ನಿಜವಾದ ಅಂಕಿಅಂಶಗಳನ್ನು ತೆಗೆದುಕೊಂಡು <strong>ನಿಮ್ಮ ಜೊತೆಗೇ</strong> ಲೆಕ್ಕ ಹಾಕುತ್ತೇವೆ.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>10 / 15</span></div>
+</section>
+
+<!-- 11 · RECEPTIONIST vs VOCILY (v2) -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-user"/></svg> ನೇರ ಪ್ರಶ್ನೆ</div>
+  <h2>"ಇನ್ನೊಬ್ಬ ರಿಸೆಪ್ಷನಿಸ್ಟ್ ಯಾಕೆ ಇಟ್ಟುಕೊಳ್ಳಬಾರದು?"</h2>
+  <div class="vs">
+    <div class="vrow head"><div class="lc">ಹೊಸ ರಿಸೆಪ್ಷನಿಸ್ಟ್</div><div class="ml"></div><div class="rc">Vocily</div></div>
+    <div class="vrow"><div class="lc">₹15,000–18,000 / ತಿಂಗಳು</div><div class="ml">ತಿಂಗಳ ಖರ್ಚು</div><div class="rc">₹1,499 / ತಿಂಗಳು</div></div>
+    <div class="vrow"><div class="lc">ದಿನಕ್ಕೆ 8 ಗಂಟೆ</div><div class="ml">ಕೆಲಸದ ಗಂಟೆಗಳು</div><div class="rc">24×7</div></div>
+    <div class="vrow"><div class="lc">ರಜೆ, ಅನಾರೋಗ್ಯ</div><div class="ml">ರಜೆಗಳು</div><div class="rc">ಎಂದೂ ಇಲ್ಲ</div></div>
+    <div class="vrow"><div class="lc">ಇಲ್ಲ</div><div class="ml">ರಾತ್ರಿ ಮತ್ತು ರಜೆಗಳು</div><div class="rc">ಯಾವಾಗಲೂ ಚಾಲೂ</div></div>
+    <div class="vrow"><div class="lc">ಒಂದು ಸಲಕ್ಕೆ ಒಂದೇ</div><div class="ml">ಏಕಕಾಲದ ಸಂಭಾಷಣೆ</div><div class="rc">ಲೆಕ್ಕವಿಲ್ಲದಷ್ಟು</div></div>
+  </div>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>11 / 15</span></div>
+</section>
+
+<!-- 12 · NOTHING CHANGES (v2) -->
+<section class="page paper">
+  <svg class="glyph" style="width:130mm;height:130mm;right:-22mm;bottom:-30mm" aria-hidden="true"><use href="#i-check"/></svg>
+  <div class="kicker"><svg class="ic"><use href="#i-check"/></svg> ಯಾವ ರಿಸ್ಕ್ ಇಲ್ಲ, ಯಾವ ಗೊಂದಲ ಇಲ್ಲ</div>
+  <h2>ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ — ಕೇವಲ ಗೊಂದಲ ಮುಗಿಯುತ್ತದೆ.</h2>
+  <div class="panels">
+    <div class="panel"><div class="pic"><svg class="ic"><use href="#i-chat"/></svg></div><div class="k" style="min-height:0"><strong>ನಿಮ್ಮ ರೋಗಿಗಳು</strong><br>ಮೊದಲಿನಿಂದಲೇ ಅವರ ಫೋನ್‌ನಲ್ಲಿರುವ ಅದೇ WhatsApp ಬಳಸುತ್ತಾರೆ.</div></div>
+    <div class="panel"><div class="pic"><svg class="ic"><use href="#i-user"/></svg></div><div class="k" style="min-height:0"><strong>ನಿಮ್ಮ ಸಿಬ್ಬಂದಿ</strong><br>ಅದೇ WhatsApp, ಈಗ ಮಾಡುತ್ತಿರುವ ಹಾಗೆಯೇ.</div></div>
+    <div class="panel"><div class="pic"><svg class="ic"><use href="#i-file"/></svg></div><div class="k" style="min-height:0"><strong>ನಿಮ್ಮ ರಿಪೋರ್ಟ್‌ಗಳು</strong><br>ನೀವು ಮೊದಲಿನಿಂದ ಬಳಸುವ ಅದೇ ಲ್ಯಾಬ್ ಸಾಫ್ಟ್‌ವೇರ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ.</div></div>
+  </div>
+  <p class="pull" style="border:0; padding:0; margin-top:10mm; text-align:center; max-width:none">Vocily ಕೇವಲ ನಡುವೆ ಕೂರುತ್ತದೆ. <strong>ಹೊಸ ಆಪ್ ಇಲ್ಲ. ಹೊಸ ಸಾಫ್ಟ್‌ವೇರ್ ಇಲ್ಲ. ಸಿಬ್ಬಂದಿಗೆ ಟ್ರೈನಿಂಗ್ ಇಲ್ಲ. ಕಂಟ್ರೋಲ್ ಕೈತಪ್ಪುವುದಿಲ್ಲ.</strong></p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>12 / 15</span></div>
+</section>
+
+<!-- 13 · IMPLEMENTATION -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-pulse"/></svg> ಆರಂಭ</div>
+  <h2>ಕೇವಲ 3 ದಿನದಲ್ಲಿ ಲೈವ್.</h2>
+  <div class="steps">
+    <div class="step"><div class="sh"><div class="n">1</div><div class="si"><svg class="ic"><use href="#i-sliders"/></svg></div></div><h3>ಸೆಟಪ್</h3><p>ನಿಮ್ಮ ಟೆಸ್ಟ್, ರೇಟ್, ಟೈಮಿಂಗ್ ಮತ್ತು ಬ್ರ್ಯಾಂಡಿಂಗ್ ಅನ್ನು ನಾವು ತುಂಬುತ್ತೇವೆ.</p></div>
+    <div class="step"><div class="sh"><div class="n">2</div><div class="si"><svg class="ic"><use href="#i-link"/></svg></div></div><h3>ಕನೆಕ್ಟ್</h3><p>ನಿಮ್ಮ WhatsApp ಜೋಡಿಸುತ್ತೇವೆ ಮತ್ತು ಎಲ್ಲಾ ಸರಿಯಾಗಿ ನಡೆಯುತ್ತಿದೆಯೇ ಎಂದು ನೋಡಿಕೊಳ್ಳುತ್ತೇವೆ.</p></div>
+    <div class="step"><div class="sh"><div class="n">3</div><div class="si"><svg class="ic"><use href="#i-pulse"/></svg></div></div><h3>ಲೈವ್</h3><p>ರೋಗಿಗಳು ತಾವೇ ಬುಕಿಂಗ್ ಮಾಡಲು ಶುರು ಮಾಡುತ್ತಾರೆ. ನೀವು ಕೇವಲ ನೋಡುತ್ತೀರಿ.</p></div>
+  </div>
+  <p class="pull" style="border:0; padding:0; margin-top:12mm; text-align:center; max-width:none">ಏನೂ ಇನ್‌ಸ್ಟಾಲ್ ಇಲ್ಲ. ಸಿಬ್ಬಂದಿಗೆ ಏನೂ ಕಲಿಸಬೇಕಾಗಿಲ್ಲ. ಸೆಟಪ್ ನಮ್ಮ ಕೆಲಸ — ನೀವು ನಿಮ್ಮ ಕೆಲಸ ನೋಡಿಕೊಳ್ಳಿ.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>13 / 15</span></div>
+</section>
+
+<!-- 14 · PRICING (v2) -->
+<section class="page paper">
+  <div class="kicker"><svg class="ic"><use href="#i-spark"/></svg> ಬೆಲೆ</div>
+  <h2>ನೇರ, ಪ್ರಾಮಾಣಿಕ ಬೆಲೆ.</h2>
+  <div class="prices">
+    <div class="pc">
+      <div class="tier"><svg class="ic"><use href="#i-zap"/></svg>Starter</div>
+      <div class="amt">₹1,499<small>/ತಿಂಗಳು</small></div>
+      <div class="desc">ಬುಕಿಂಗ್ + ರಿಮೈಂಡರ್ + ರಿಪೋರ್ಟ್-ರೆಡಿ ಅಲರ್ಟ್.</div>
+    </div>
+    <div class="pc feature">
+      <div class="badge">★ ಹೆಚ್ಚಿನ ಲ್ಯಾಬ್‌ಗಳು ಇದನ್ನೇ ತೆಗೆದುಕೊಳ್ಳುತ್ತವೆ</div>
+      <div class="tier"><svg class="ic"><use href="#i-trend"/></svg>Professional</div>
+      <div class="amt">₹3,499<small>/ತಿಂಗಳು</small></div>
+      <div class="desc">Starter ನ ಎಲ್ಲವೂ, ಜೊತೆಗೆ ರೇಟ್/ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರ, ರಿಪೋರ್ಟ್-ಸ್ಟೇಟಸ್ ಸೆಲ್ಫ್-ಸರ್ವ್, ಸಮಯದ ನಂತರದ ನೋಟ್, ಮತ್ತು ಹೋಮ್ ಕಲೆಕ್ಷನ್.</div>
+    </div>
+    <div class="pc">
+      <div class="tier"><svg class="ic"><use href="#i-headset"/></svg>Premium</div>
+      <div class="amt">₹6,000<small>/ತಿಂಗಳು</small></div>
+      <div class="desc">Professional ನ ಎಲ್ಲವೂ, ಜೊತೆಗೆ ಇನ್‌ಬೌಂಡ್ ವಾಯ್ಸ್ ರಿಸೆಪ್ಷನಿಸ್ಟ್ (ರೆಡಿ ಆದಾಗ).</div>
+    </div>
+  </div>
+  <div class="anchor" style="color:#fff; background:linear-gradient(135deg,var(--coral),#ff6a3d); border-radius:99px; padding:5mm 9mm; box-shadow:0 8px 20px rgba(255,123,84,.35);">★ ಫೌಂಡಿಂಗ್ ಆಫರ್ — ಮೊದಲ 10 ಲ್ಯಾಬ್‌ಗಳಿಗೆ <span style="white-space:nowrap">Professional ಕೇವಲ ₹1,499/ತಿಂಗಳಿಗೆ</span>.</div>
+  <p class="honest" style="text-align:center">ಒಬ್ಬ ₹14,000–18,000 ರಿಸೆಪ್ಷನಿಸ್ಟ್‌ನ ಸಣ್ಣ ಭಾಗದಲ್ಲಿ. ಅಂತಿಮ ಬೆಲೆ ಸೈನಪ್‌ನಲ್ಲಿ ನಿಗದಿಯಾಗುತ್ತದೆ.</p>
+  <div class="foot"><span class="wm">VOCILY<span class="dot">.</span> LABS</span><span>14 / 15</span></div>
+</section>
+
+<!-- 13 · FINAL  (PHOTO SLOT: style="--hero:url('assets/final.jpg')") -->
+<section class="page hero center final">
+  <svg class="glyph" style="width:175mm;height:175mm;left:-35mm;bottom:-45mm" aria-hidden="true"><use href="#i-chat"/></svg>
+  <div class="line">ಇಂದು ರಾತ್ರಿ, ಲ್ಯಾಬ್ ಮುಚ್ಚಿದ ನಂತರವೂ, ರೋಗಿಗಳ ಪ್ರಶ್ನೆಗಳು ಉಳಿಯುತ್ತವೆ.<br>ಒಬ್ಬರಿಗೆ ಟೆಸ್ಟ್ ಬೇಕು. ಒಬ್ಬರಿಗೆ ರಿಪೋರ್ಟ್. ಒಬ್ಬರಿಗೆ ಹೋಮ್ ಕಲೆಕ್ಷನ್.</div>
+  <div class="q">ಒಂದೇ ಪ್ರಶ್ನೆ —<br>ಯಾರಾದರೂ ಉತ್ತರಿಸುತ್ತಾರಾ?</div>
+  <div class="brand">VOCILY<span class="dot">.</span> LABS</div>
+  <div class="cta">ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಲ್ಯಾಬ್‌ಗಳಿಗೆ WhatsApp ಫ್ರಂಟ್ ಡೆಸ್ಕ್.<br>📞 ____________________ &nbsp;·&nbsp; ✉ ____________________</div>
+</section>
+
+</body>
+</html>

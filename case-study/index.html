@@ -6,7 +6,7 @@
 <title>Vocily Labs — WhatsApp Front Desk for Diagnostic Labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@500;600;700&family=Noto+Sans+Kannada:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --teal:#0F4C5C; --teal-deep:#0B3A47; --ink:#10202A; --coral:#FF7B54;
@@ -27,7 +27,7 @@
   .tabs{display:flex; gap:6px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
     padding:5px; border-radius:999px; margin:0 auto;}
   .tab{font:inherit; font-weight:600; font-size:14px; color:#CDE3E6; background:transparent; border:0;
-    padding:8px 18px; border-radius:999px; cursor:pointer; transition:all .15s; font-family:'Mukta','Inter',sans-serif;}
+    padding:8px 18px; border-radius:999px; cursor:pointer; transition:all .15s; font-family:'Mukta','Noto Sans Kannada','Inter',sans-serif;}
   .tab:hover{color:#fff;}
   .tab.on{background:#fff; color:var(--teal-deep); box-shadow:0 2px 8px rgba(0,0,0,.18);}
 
@@ -68,6 +68,7 @@
     <button class="tab" data-lang="en">English</button>
     <button class="tab" data-lang="hi">हिंदी</button>
     <button class="tab" data-lang="mr">मराठी</button>
+    <button class="tab" data-lang="kn">ಕನ್ನಡ</button>
   </div>
   <div class="actions">
     <a class="btn dl" id="dl" href="#" download>⤓ Download PDF</a>
@@ -86,7 +87,8 @@
   var DECKS = {
     en: { file:'deck-en.html', pdf:'Vocily-Labs-Case-Study.pdf',         label:'English' },
     hi: { file:'deck-hi.html', pdf:'Vocily-Labs-Case-Study-Hindi.pdf',   label:'हिंदी'  },
-    mr: { file:'deck-mr.html', pdf:'Vocily-Labs-Case-Study-Marathi.pdf', label:'मराठी'  }
+    mr: { file:'deck-mr.html', pdf:'Vocily-Labs-Case-Study-Marathi.pdf', label:'मराठी'  },
+    kn: { file:'deck-kn.html', pdf:'Vocily-Labs-Case-Study-Kannada.pdf', label:'ಕನ್ನಡ'  }
   };
   var BASE_W = 1180;                  // px sandbox width for the A4-landscape deck (297mm ≈ 1123px)
   var frame = document.getElementById('frame');
